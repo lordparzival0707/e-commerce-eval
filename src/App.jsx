@@ -17,6 +17,7 @@ import AdminLoginPage from "./pages/AdminLoginPage"
 import AdminResetPage from "./pages/AdminResetPage"
 import AdminImportPage from "./pages/AdminImportPage"
 import PrivateRoute from "./PrivateRoute"
+import CustomerLogin from "./pages/CustomerLogin"
 
 function App() {
 
@@ -37,6 +38,7 @@ function App() {
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/order-confirmation/:id" element={<OrderConfirmationPage />} />
         <Route path="/orders" element={<OrdersPage />} />
+        <Route path="/login" element={<CustomerLogin />} />
       </Route>
 
       {/* Backoffice Login */}

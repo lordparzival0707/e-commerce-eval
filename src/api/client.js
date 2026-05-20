@@ -10,13 +10,15 @@ const apiClient = axios.create({
 apiClient.interceptors.request.use((config) => {
   const adminToken = localStorage.getItem('admin_token');
   const token = localStorage.getItem('token');
-  
+
   if (adminToken) {
     config.headers.Authorization = `Bearer ${adminToken}`;
-  } else if (token) {
+  }
+
+  if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
-  
+
   return config;
 });
 
