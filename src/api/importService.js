@@ -1,6 +1,9 @@
 import apiClient from './client';
 import Papa from 'papaparse';
 import { getOrCreateCategory } from './categoryService';
+import { csvToObjects } from '../util/csvToObjects';
+import { addOrder } from './orderService';
+import { getProductBySku } from './productService';
 
 /* =========================
    UTILS
@@ -27,10 +30,14 @@ const safeNumber = (value, fallback = 0) =>
 
 export const importProducts = async (file) => {
     const products = await parseCSV(file);
+    console.log(products);
     const responses = [];
 
     try {
         for (const product of products) {
+
+            console.log(product.name);
+
             // 1. CREATE PRODUCT
             const { data: createdProduct } = await apiClient.post(
                 '/v1/admin/catalog/products',
@@ -44,7 +51,7 @@ export const importProducts = async (file) => {
             const productId = createdProduct.data.id;
 
             // 2. CATEGORY
-            const category = await getOrCreateCategory(product.categorie);
+            const category = await getOrCreateCategory(product.Categorie);
 
             // 3. UPDATE PRODUCT (details + stock + pricing)
             await apiClient.post(
@@ -70,9 +77,9 @@ export const importProducts = async (file) => {
                     categories: [Number(category.id)],
 
                     status: safeNumber(product.status, 1),
-                    price: safeNumber(product.prix_vente),
-                    cost: safeNumber(product.prix_achat),
-                    special_price: safeNumber(product.prix_promo),
+                    price: parseFloat(product.prix_vente.replace(",", ".").replace(/\?/g, "")),
+                    cost: parseFloat(product.prix_achat.replace(",", ".").replace(/\?/g, "")),
+                    special_price: parseFloat(product.prix_promo.replace(",", ".").replace(/\?/g, "")),
                     visible_individually: 1,
                 }
             );
@@ -93,6 +100,7 @@ export const importProducts = async (file) => {
 export const importCustomers = async (file) => {
     const customers = await parseCSV(file);
     const responses = [];
+    const users = [];
 
     try {
         for (const customer of customers) {
@@ -104,9 +112,10 @@ export const importCustomers = async (file) => {
                 password_confirmation: customer.pwd,
             });
 
+            users.push({ email: customer.email, password: customer.pwd })
             responses.push(data);
         }
-
+        localStorage.setItem("users", JSON.stringify(users));
         return responses;
     } catch (error) {
         throw error;
@@ -118,18 +127,35 @@ export const importCustomers = async (file) => {
 ========================= */
 
 export const importOrders = async (file) => {
-    const formData = new FormData();
-    formData.append('file', file);
 
-    const { data } = await apiClient.post(
-        '/v1/admin/sales/orders',
-        formData,
-        {
-            headers: {
-                'Content-Type': 'multipart/form-data',
-            },
+    const orders = await parseCSV(file);
+    console.log(orders)
+
+    try {
+
+        for (const order of orders) {
+
+            const email = order.client;
+            const productCard = csvToObjects(order.achat)
+
+            const trueProductCard = [];
+
+            for (const pc of productCard) {
+                const product = await getProductBySku(pc.sku);
+                trueProductCard.push({
+                    id: product.data[0].id,
+                    qty: pc.qty
+                })
+            }
+
+            await addOrder(email, trueProductCard, order.status, order.date, order.heure);
+
+            console.log(`${email}`)
+            console.log(trueProductCard);
         }
-    );
 
-    return data;
+    } catch (error) {
+        throw error;
+    }
+
 };

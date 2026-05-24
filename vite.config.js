@@ -22,6 +22,10 @@ export default defineConfig({
       '/reset-categories': {
         target: 'http://localhost:3000',
         changeOrigin: true,
+      },
+      '/update-time-order': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
       }
     },
   },

@@ -16,7 +16,6 @@ export const login = async (email, password, device_name = 'web') => {
             const token = response.data.token || response.data.data.token;
             localStorage.setItem('token', token);
             localStorage.setItem('customer_user', JSON.stringify(response.data.data));
-            localStorage.setItem('customer_password', password);
 
             // On met à jour le token par défaut de l'apiClient (si nécessaire, car l'intercepteur le gère déjà)
             apiClient.defaults.headers.Authorization = `Bearer ${token}`;
@@ -40,7 +39,6 @@ export const logout = async () => {
     } finally {
         localStorage.removeItem('token');
         localStorage.removeItem('customer_user');
-        localStorage.removeItem('customer_password');
         delete apiClient.defaults.headers.Authorization;
     }
 };
