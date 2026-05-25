@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import FileUploadZone from '../components/FileUploadZone';
-import { importProducts, importCustomers, importOrders } from '../api/importService';
+import { importProducts, importCustomers, importOrders, importImages } from '../api/importService';
 
 const AdminImportPage = () => {
     const importConfigs = [
@@ -37,6 +37,17 @@ const AdminImportPage = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                 </svg>
             )
+        },
+        {
+            label: "Images",
+            description: "Fichier ZIP ou image individuelle (.jpg, .png)",
+            acceptedTypes: ".zip,.png,.jpg,.jpeg",
+            onUpload: importImages,
+            icon: (
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+            )
         }
     ];
 
@@ -64,7 +75,7 @@ const AdminImportPage = () => {
                             Importation <br /> de <span className="text-primary italic">Données</span>
                         </h1>
                         <p className="text-sm opacity-70 max-w-md leading-relaxed">
-                            Mettez à jour massivement votre boutique en important des fichiers CSV. 
+                            Mettez à jour massivement votre boutique en important des fichiers CSV ou ZIP. 
                             Garantissez l'intégrité de votre catalogue avec nos outils de synchronisation avancés.
                         </p>
                     </motion.div>
@@ -86,7 +97,7 @@ const AdminImportPage = () => {
                             <span className="font-bold text-xs uppercase tracking-widest">Conseil Pro</span>
                         </div>
                         <p className="text-[11px] opacity-80 leading-relaxed max-w-[200px]">
-                            Utilisez le format CSV standard (UTF-8) pour éviter tout problème de caractères spéciaux lors de l'importation.
+                            Utilisez le format CSV standard (UTF-8) pour les données, et un ZIP compressé pour les images.
                         </p>
                     </div>
                 </motion.div>
@@ -102,7 +113,7 @@ const AdminImportPage = () => {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-8">
                     {importConfigs.map((config, index) => (
                         <motion.div
                             key={config.label}

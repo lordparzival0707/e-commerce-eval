@@ -138,7 +138,9 @@ const FileUploadZone = ({ label, acceptedTypes, onUpload, description, icon }) =
                                         </svg>
                                     </div>
                                     <p className="font-bold text-sm truncate max-w-[180px] mx-auto">{file.name}</p>
-                                    <p className="text-[10px] opacity-40 uppercase tracking-widest">{(file.size / 1024).toFixed(1)} KB • CSV</p>
+                                    <p className="text-[10px] opacity-40 uppercase tracking-widest">
+                                        {(file.size / 1024).toFixed(1)} KB • {file.name.split('.').pop().toUpperCase()}
+                                    </p>
                                 </div>
                             ) : (
                                 <div className="space-y-2 group-hover:scale-105 transition-transform duration-300">

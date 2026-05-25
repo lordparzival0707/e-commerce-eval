@@ -13,6 +13,6 @@ export const getProductById = async (id) => {
 };
 
 export const getProductBySku = async (sku) => {
-  const response = await apiClient.get(`/v1/products?sku=${sku}`);
+  const response = await apiClient.get(`/v1/admin/catalog/products?sku=${sku}`);
   return response.data;
 };
