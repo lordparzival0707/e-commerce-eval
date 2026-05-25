@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { getOrders } from '../api/orderService';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
+import ItemOrder from '../components/ItemOrder';
 
 const OrdersPage = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [expandedOrderId, setExpandedOrderId] = useState(null);
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -25,6 +27,10 @@ const OrdersPage = () => {
 
     fetchOrders();
   }, []);
+
+  const toggleOrderDetails = (orderId) => {
+    setExpandedOrderId(expandedOrderId === orderId ? null : orderId);
+  };
 
   const formatDate = (dateString) => {
     return new Date(dateString).toLocaleDateString('fr-FR', {
@@ -150,16 +156,40 @@ const OrdersPage = () => {
                         <p className="text-[10px] uppercase tracking-widest font-bold opacity-50 mb-1">Montant Total</p>
                         <p className="text-2xl font-black text-primary">{formatPrice(order.grand_total)}</p>
                     </div>
-                    <button className="btn btn-neutral btn-md rounded-full px-8 group-hover:bg-primary group-hover:border-primary transition-colors">
-                        Détails
+                    <button 
+                        onClick={() => toggleOrderDetails(order.id)}
+                        className={`btn ${expandedOrderId === order.id ? 'btn-primary' : 'btn-neutral'} btn-md rounded-full px-8 transition-colors`}
+                    >
+                        {expandedOrderId === order.id ? 'Fermer' : 'Détails'}
                     </button>
                 </div>
               </div>
               
-              {/* Optional: Brief items preview */}
-              <div className="mt-6 flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-                {/* Here we could show small thumbnails if available in the order data */}
-              </div>
+              <AnimatePresence>
+                {expandedOrderId === order.id && (
+                  <motion.div 
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="mt-8 pt-8 border-t border-base-200 space-y-4">
+                        <div className="flex justify-between items-center mb-2">
+                            <h4 className="text-lg font-black uppercase italic tracking-tighter">Articles commandés</h4>
+                            <span className="text-[10px] font-bold opacity-40 uppercase tracking-widest">Récapitulatif détaillé</span>
+                        </div>
+                        <div className="grid grid-cols-1 gap-4">
+                            {order.items?.map((item) => (
+                                <ItemOrder key={item.id} item={item} />
+                            ))}
+                            {(!order.items || order.items.length === 0) && (
+                                <p className="text-center py-4 opacity-50 italic">Aucun détail d'article disponible.</p>
+                            )}
+                        </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </motion.div>
           ))}
         </div>

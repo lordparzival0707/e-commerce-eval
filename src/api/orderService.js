@@ -25,7 +25,12 @@ export const saveOrder = async () => {
 };
 
 export const getOrders = async () => {
-  const response = await apiClient.get('/v1/customer/orders');
+  const response = await apiClient.get('/v1/customer/orders?pagination=0');
+  return response.data;
+};
+
+export const getAllOrders = async () => {
+  const response = await apiClient.get('/v1/admin/sales/orders?pagination=0');
   return response.data;
 };
 

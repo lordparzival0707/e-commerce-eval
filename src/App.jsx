@@ -18,6 +18,7 @@ import AdminResetPage from "./pages/AdminResetPage"
 import AdminImportPage from "./pages/AdminImportPage"
 import PrivateRoute from "./PrivateRoute"
 import CustomerLogin from "./pages/CustomerLogin"
+import AdminOrdersPage from './pages/AdminOrdersPage'
 
 function App() {
 
@@ -50,7 +51,7 @@ function App() {
           <Route index element={<AdminResetPage />} />
           <Route path="products" element={<div className="bg-white p-8 rounded-2xl shadow-sm border border-base-300"><h1 className="text-2xl font-bold">Gestion des Produits</h1><p className="mt-4">Liste des produits à venir...</p></div>} />
           <Route path="categories" element={<div className="bg-white p-8 rounded-2xl shadow-sm border border-base-300"><h1 className="text-2xl font-bold">Gestion des Catégories</h1><p className="mt-4">Liste des catégories à venir...</p></div>} />
-          <Route path="orders" element={<div className="bg-white p-8 rounded-2xl shadow-sm border border-base-300"><h1 className="text-2xl font-bold">Gestion des Commandes</h1><p className="mt-4">Liste des commandes à venir...</p></div>} />
+          <Route path="orders" element={<AdminOrdersPage />} />
           <Route path="import" element={<AdminImportPage />} />
         </Route>
       </Route>
