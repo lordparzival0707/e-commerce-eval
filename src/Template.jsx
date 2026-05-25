@@ -93,6 +93,10 @@ function Template() {
                     </div>
 
                     <div className="navbar-end gap-1">
+                        <Link to="/wishlist" className="btn btn-ghost btn-circle tooltip tooltip-bottom" data-tip="Ma liste de souhaits">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-error" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
+                        </Link>
+
                         <Link to="/orders" className="btn btn-ghost btn-circle tooltip tooltip-bottom" data-tip="Mes commandes">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01m-.01 4h.01" /></svg>
                         </Link>
@@ -192,6 +196,12 @@ function Template() {
                         ))}
 
                         <li className="menu-title mt-6 mb-2"><span>Espace Client</span></li>
+                        <li>
+                            <Link to="/wishlist" className={`flex items-center gap-3 py-3 px-4 rounded-xl hover:bg-base-300 transition-colors ${location.pathname === '/wishlist' ? 'bg-base-300 font-bold' : ''}`}>
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-error" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
+                                Ma Liste de Souhaits
+                            </Link>
+                        </li>
                         <li>
                             <Link to={isAuthenticated ? "/orders" : "/login"} className={`flex items-center gap-3 py-3 px-4 rounded-xl hover:bg-base-300 transition-colors ${location.pathname === '/orders' ? 'bg-base-300 font-bold' : ''}`}>
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>

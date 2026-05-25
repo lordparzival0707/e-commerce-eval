@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { getProductById } from '../api/productService';
 import { addToCart } from '../api/cartService';
+import { addProductToWishlist } from '../api/wishlistService';
 import { motion } from 'framer-motion';
 
 const ProductDetailPage = () => {
@@ -12,6 +13,7 @@ const ProductDetailPage = () => {
   const [error, setError] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [isAdding, setIsAdding] = useState(false);
+  const [isAddingWishlist, setIsAddingWishlist] = useState(false);
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -36,12 +38,24 @@ const ProductDetailPage = () => {
       setIsAdding(true);
       await addToCart(product.id, quantity);
       window.dispatchEvent(new Event('cart-updated'));
-      // Optional: Add a success toast here
     } catch (err) {
       console.error('Error adding to cart:', err);
       alert('Erreur lors de l\'ajout au panier.');
     } finally {
       setIsAdding(false);
+    }
+  };
+
+  const handleAddToWishlist = async () => {
+    try {
+      setIsAddingWishlist(true);
+      await addProductToWishlist(product.id);
+      alert('Produit ajouté à votre liste de souhaits !');
+    } catch (err) {
+      console.error('Error adding to wishlist:', err);
+      alert('Erreur lors de l\'ajout à la liste de souhaits.');
+    } finally {
+      setIsAddingWishlist(false);
     }
   };
 
@@ -184,6 +198,16 @@ const ProductDetailPage = () => {
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
               )}
               {isAdding ? 'Ajout...' : 'Ajouter au panier'}
+            </button>
+
+            <button 
+              className={`btn btn-outline btn-circle btn-lg border-base-300 hover:bg-error hover:border-error hover:text-white transition-all duration-500 group ${isAddingWishlist ? 'loading' : ''}`}
+              onClick={handleAddToWishlist}
+              disabled={isAddingWishlist}
+            >
+              {!isAddingWishlist && (
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-error group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
+              )}
             </button>
           </div>
 

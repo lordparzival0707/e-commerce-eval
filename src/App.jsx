@@ -13,6 +13,7 @@ import CartPage from './pages/CartPage'
 import CheckoutPage from './pages/CheckoutPage'
 import OrderConfirmationPage from "./pages/OrderConfirmationPage"
 import OrdersPage from "./pages/OrdersPage"
+import WishlistPage from "./pages/WishlistPage"
 import AdminLoginPage from "./pages/AdminLoginPage"
 import AdminResetPage from "./pages/AdminResetPage"
 import AdminImportPage from "./pages/AdminImportPage"
@@ -39,6 +40,7 @@ function App() {
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/order-confirmation/:id" element={<OrderConfirmationPage />} />
         <Route path="/orders" element={<OrdersPage />} />
+        <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="/login" element={<CustomerLogin />} />
       </Route>
 

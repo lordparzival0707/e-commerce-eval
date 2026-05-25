@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { getProductsByCategory } from '../api/productService';
 import { addToCart } from '../api/cartService';
+import { addProductToWishlist } from '../api/wishlistService';
 import { motion } from 'framer-motion';
+import ProductItem from '../components/ProductItem';
 
 const ProductListPage = () => {
   const { id } = useParams();
@@ -11,6 +13,7 @@ const ProductListPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [addingToCart, setAddingToCart] = useState({});
+  const [addingToWishlist, setAddingToWishlist] = useState({});
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -35,12 +38,24 @@ const ProductListPage = () => {
       setAddingToCart(prev => ({ ...prev, [productId]: true }));
       await addToCart(productId, quantity);
       window.dispatchEvent(new Event('cart-updated'));
-      // Optional: Custom toast instead of alert for better UI
     } catch (err) {
       console.error('Error adding to cart:', err);
       alert('Erreur lors de l\'ajout au panier.');
     } finally {
       setAddingToCart(prev => ({ ...prev, [productId]: false }));
+    }
+  };
+
+  const handleAddToWishlist = async (productId) => {
+    try {
+      setAddingToWishlist(prev => ({ ...prev, [productId]: true }));
+      await addProductToWishlist(productId);
+      alert('Produit ajouté à votre liste de souhaits !');
+    } catch (err) {
+      console.error('Error adding to wishlist:', err);
+      alert('Erreur lors de l\'ajout à la liste de souhaits.');
+    } finally {
+      setAddingToWishlist(prev => ({ ...prev, [productId]: false }));
     }
   };
 
@@ -106,101 +121,19 @@ const ProductListPage = () => {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
           {products.map((product, index) => (
-            <ProductCard 
+            <ProductItem 
               key={product.id} 
               index={index}
               product={product} 
               onAddToCart={handleAddToCart}
-              formatPrice={formatPrice}
-              isAdding={addingToCart[product.id]}
-              onNavigate={() => navigate(`/product/${product.id}`)}
+              onAddToWishlist={handleAddToWishlist}
+              isAddingCart={addingToCart[product.id]}
+              isAddingWishlist={addingToWishlist[product.id]}
             />
           ))}
         </div>
       )}
     </div>
-  );
-};
-
-const ProductCard = ({ product, index, onAddToCart, formatPrice, isAdding, onNavigate }) => {
-  const [quantity, setQuantity] = useState(1);
-
-  return (
-    <motion.div 
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05 }}
-      className="group relative flex flex-col bg-base-100 rounded-[2.5rem] p-4 transition-all duration-500 hover:shadow-2xl border border-base-200 hover:border-primary/20 h-full"
-    >
-      {/* Image Container */}
-      <div 
-        className="relative aspect-square overflow-hidden rounded-[2rem] bg-base-200 cursor-pointer mb-6"
-        onClick={onNavigate}
-      >
-        <img 
-          src={product.base_image?.small_image_url || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=1999&auto=format&fit=crop'} 
-          alt={product.name} 
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
-        />
-        
-        {/* Quick Actions Overlay */}
-        <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-             <button onClick={onNavigate} className="btn btn-circle btn-white shadow-lg scale-75 group-hover:scale-100 transition-transform">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
-             </button>
-        </div>
-
-        {/* Badge */}
-        {product.special_price && (
-            <div className="absolute top-4 left-4 badge badge-primary font-bold py-3 px-3">-{(100 - (product.special_price/product.price * 100)).toFixed(0)}%</div>
-        )}
-      </div>
-
-      {/* Content */}
-      <div className="flex flex-col flex-grow px-2">
-        <div className="mb-4">
-            <h2 
-                className="text-lg font-bold line-clamp-2 leading-snug cursor-pointer group-hover:text-primary transition-colors min-h-[3rem]"
-                onClick={onNavigate}
-            >
-                {product.name}
-            </h2>
-            <div className="flex items-center gap-3 mt-2">
-                <span className="text-2xl font-black text-base-content">{formatPrice(product.price)}</span>
-                {product.old_price && (
-                    <span className="text-sm opacity-30 line-through decoration-1">{formatPrice(product.old_price)}</span>
-                )}
-            </div>
-        </div>
-        
-        <div className="mt-auto pt-4 border-t border-base-200 flex items-center gap-3">
-            <div className="flex items-center bg-base-200 rounded-full px-2 py-1">
-                <button 
-                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    className="btn btn-ghost btn-xs btn-circle"
-                >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 12H4" /></svg>
-                </button>
-                <span className="text-xs font-bold w-6 text-center">{quantity}</span>
-                <button 
-                    onClick={() => setQuantity(quantity + 1)}
-                    className="btn btn-ghost btn-xs btn-circle"
-                >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" /></svg>
-                </button>
-            </div>
-
-            <button 
-                className={`btn btn-primary flex-1 rounded-full btn-sm font-bold shadow-lg shadow-primary/20 ${isAdding ? 'loading' : ''}`}
-                onClick={() => onAddToCart(product.id, quantity)}
-                disabled={isAdding}
-            >
-                {!isAdding && <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M12 4v16m8-8H4" /></svg>}
-                Ajouter
-            </button>
-        </div>
-      </div>
-    </motion.div>
   );
 };
 
